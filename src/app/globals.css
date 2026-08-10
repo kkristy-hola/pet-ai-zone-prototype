@@ -1,64 +1,57 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fff8f2;
-  --foreground: #261a00;
-  --app-bottom-nav-height: 5.5rem;
+  --background: #f4f6fb;
+  --foreground: #1f2430;
+  --app-bottom-nav-height: 4.8rem;
   --app-page-bottom-space: 1rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-
-  /* Design tokens — reference + DESIGN.md */
-  --color-surface: #fff8f2;
-  --color-surface-muted: #fff4eb;
+  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --color-surface: #f4f6fb;
+  --color-surface-muted: #f0f3f8;
   --color-surface-elevated: #ffffff;
-  --color-surface-warm: #fdf2e3;
-  --color-surface-peach: #fdebd0;
-  --color-surface-yellow: #fef3c7;
-  --color-surface-blue: #e0f2f1;
-  --color-surface-sage: #b2c7bb;
-  --color-surface-mint: #d4ede4;
-  --color-surface-red: #feecec;
-  --color-surface-sky: #e9f3f5;
-
-  --color-primary: #7f5700;
-  --color-primary-deep: #5c4300;
-  --color-secondary: #40646a;
-  --color-tertiary: #4a645c;
-  --color-teal-muted: #5a7a78;
-  --color-accent-orange: #f5a623;
+  --color-surface-warm: #fff4df;
+  --color-surface-peach: #fff0e8;
+  --color-surface-yellow: #fff3cc;
+  --color-surface-blue: #eaf4ff;
+  --color-surface-sage: #dff5ee;
+  --color-surface-mint: #e3f6f0;
+  --color-surface-red: #fff0ee;
+  --color-surface-sky: #eaf4ff;
+  --color-primary: #3478f6;
+  --color-primary-deep: #20242c;
+  --color-secondary: #3d86dd;
+  --color-tertiary: #48ad9a;
+  --color-teal-muted: #778394;
+  --color-accent-orange: #ff9f45;
   --color-on-primary: #ffffff;
-
-  --shadow-soft: 0 24px 48px rgb(38 26 0 / 0.06);
+  --shadow-soft: 0 12px 32px rgb(55 77 111 / 0.09);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #fff8f2;
-    --foreground: #261a00;
-  }
-}
-
+* { box-sizing: border-box; }
+html { background: #eef1f7; }
 body {
-  background: #e8e4df;
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  margin: 0;
   height: 100dvh;
   overflow: hidden;
+  background: #e9edf4;
+  color: var(--foreground);
+  font-family: var(--font-sans);
 }
+button, input, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
 
-/* 手机壳外背景 */
 .app-canvas {
   height: 100dvh;
   display: flex;
-  justify-content: center;
   align-items: center;
-  padding: 1rem;
+  justify-content: center;
   overflow: hidden;
+  padding: 1rem;
 }
 
 .app-scroll {
@@ -67,10 +60,43 @@ body {
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.app-scroll::-webkit-scrollbar { display: none; }
+
+.pdf-glow {
+  background:
+    radial-gradient(circle at 12% 12%, rgb(210 238 255 / 0.75), transparent 33%),
+    radial-gradient(circle at 88% 24%, rgb(239 226 255 / 0.72), transparent 34%),
+    linear-gradient(180deg, #fbfdff 0%, #f4f7fc 100%);
 }
 
+.pdf-card {
+  border: 1px solid rgb(226 232 242 / 0.9);
+  border-radius: 1.15rem;
+  background: #fff;
+  box-shadow: 0 8px 22px rgb(46 76 117 / 0.06);
+}
+
+.pdf-blue-button {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #3478f6;
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgb(52 120 246 / 0.22);
+  transition: transform 120ms ease;
+}
+.pdf-blue-button:active { transform: scale(.98); }
+
 @media (max-width: 480px) {
-  .app-canvas {
-    padding: 0;
-  }
+  .app-canvas { padding: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
