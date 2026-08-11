@@ -16,7 +16,7 @@ const labels: Record<AiPlan, string> = {
 const AiPlanContext = createContext<{ plan: AiPlan; setPlan: (plan: AiPlan) => void; labels: Record<AiPlan, string> } | null>(null);
 
 export function AiPlanProvider({ children }: { children: ReactNode }) {
-  const [plan, setPlan] = useState<AiPlan>("free");
+  const [plan, setPlan] = useState<AiPlan>("science");
   return <AiPlanContext.Provider value={{ plan, setPlan, labels }}>{children}</AiPlanContext.Provider>;
 }
 

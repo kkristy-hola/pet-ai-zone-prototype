@@ -1,11 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { BottomNav } from "@/components/navigation/BottomNav";
-
 type Props = { children: ReactNode; withBottomNav?: boolean; overlay?: ReactNode };
 
-export function MobileShell({ children, withBottomNav = true, overlay }: Props) {
+export function MobileShell({ children, withBottomNav = false, overlay }: Props) {
   return (
     <div className="app-canvas">
       <div className="relative flex h-full w-full max-w-[390px] flex-col overflow-hidden border border-black/[0.04] bg-surface text-foreground shadow-[0_20px_60px_rgb(43_61_86/0.16)] sm:h-[min(844px,100dvh)] sm:rounded-[2rem]">
@@ -13,7 +11,6 @@ export function MobileShell({ children, withBottomNav = true, overlay }: Props) 
           {children}
         </div>
         {overlay ? <div className="pointer-events-none absolute inset-0">{overlay}</div> : null}
-        {withBottomNav ? <BottomNav /> : null}
       </div>
     </div>
   );

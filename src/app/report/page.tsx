@@ -1,65 +1,117 @@
 "use client";
 
+import {
+  BellRing,
+  BookOpenText,
+  CheckCircle2,
+  ChevronRight,
+  FileHeart,
+  Gift,
+  HeartPulse,
+  Lightbulb,
+  LockKeyhole,
+  MessageCircleMore,
+  ScanLine,
+  TimerReset,
+  Volume2,
+  Watch,
+} from "lucide-react";
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, FileText, HeartPulse, Lightbulb, LockKeyhole, MessageCircleHeart, PawPrint, Sparkles, TimerReset, TrendingUp, Watch } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { AppTopBar } from "@/components/layout/AppTopBar";
-import { PlanSwitcher } from "@/components/ai/PlanSwitcher";
-import { useAiPlan, type AiPlan } from "@/state/ai-plan-context";
+import { useAiPlan } from "@/state/ai-plan-context";
 import { usePets } from "@/state/pets-context";
 
-type Group = "base" | "daily" | "health" | "emotion" | "hardware" | "lifecycle" | "trend";
+function DetailItem({ icon: Icon, title, children, tone = "warm" }: { icon: typeof Lightbulb; title: string; children: React.ReactNode; tone?: "warm" | "health" | "emotion" | "device" }) {
+  const tones = {
+    warm: "bg-[#fff4e7] text-[#dd863f]",
+    health: "bg-[#eef8f4] text-[#38977e]",
+    emotion: "bg-[#fff0f2] text-[#d16d83]",
+    device: "bg-[#f2f1f7] text-[#7f7898]",
+  };
+  return (
+    <div className="flex items-start gap-3 border-b border-[#eee9e4] py-3.5 last:border-0">
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}><Icon className="h-4 w-4" /></span>
+      <div className="min-w-0 flex-1"><h3 className="text-[11px] font-bold text-primary-deep">{title}</h3><div className="mt-1.5 text-[9px] leading-[1.75] text-[#687486]">{children}</div></div>
+    </div>
+  );
+}
 
-const access: Record<AiPlan, Group[]> = {
-  free: ["base"],
-  daily: ["base", "daily"],
-  health: ["base", "health"],
-  emotion: ["base", "emotion", "hardware"],
-  science: ["base", "daily", "health", "emotion"],
-  lifecycle: ["base", "daily", "health", "emotion", "hardware", "lifecycle", "trend"],
-};
-
-const modules = [
-  { group: "base" as Group, title: "宠物档案概览", desc: "金毛犬 · 1岁2个月 · 弟弟", meta: "档案完整度 86%", icon: PawPrint, tone: "bg-[#eef5ff] text-[#397be6]" },
-  { group: "daily" as Group, title: "今日养护建议", desc: "天气偏热，建议分时段补水；晚间散步约25分钟。", meta: "根据档案与问答记录生成", icon: Lightbulb, tone: "bg-[#fff4e6] text-[#e58b35]" },
-  { group: "daily" as Group, title: "知识问答摘要", desc: "本月已完成 6 次养宠问答，常见主题为饮食与行为。", meta: "最近更新：今天 09:05", icon: MessageCircleHeart, tone: "bg-[#f2edff] text-[#8064c5]" },
-  { group: "health" as Group, title: "健康状态分析", desc: "近期食欲和精神状态平稳，未发现明显异常。", meta: "包含问诊、图像识别和提醒记录", icon: HeartPulse, tone: "bg-[#e9f8f4] text-[#32a68b]" },
-  { group: "health" as Group, title: "宠物健康报告", desc: "汇总2条健康记录，并生成本周观察建议。", meta: "健康卡每月1份 · 10元包每月2份", icon: FileText, tone: "bg-[#eaf4ff] text-[#397be6]" },
-  { group: "emotion" as Group, title: "情绪状态解读", desc: "放松、愿意互动；傍晚吠叫次数略有增加。", meta: "来自面部、声音及吠叫识别", icon: Sparkles, tone: "bg-[#fff0f4] text-[#d66c8b]" },
-  { group: "hardware" as Group, title: "智能硬件陪伴记录", desc: "记录长时间吠叫提醒及智屏安抚联动。", meta: "需要已绑定智能硬件", icon: Watch, tone: "bg-[#edf3ff] text-[#587bd4]" },
-  { group: "lifecycle" as Group, title: "生命周期养护计划", desc: "根据年龄、品种、提醒与分析结果生成本月计划。", meta: "15元全周期卡 · 每月1份", icon: TimerReset, tone: "bg-[#fff5df] text-[#d5902d]" },
-  { group: "trend" as Group, title: "长期健康及情绪趋势", desc: "连续记录后查看健康、情绪和陪伴变化。", meta: "当前已连续记录 26 天", icon: TrendingUp, tone: "bg-[#e9f6f2] text-[#338f7b]" },
-];
+function ReportBox({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-[1.05rem] border border-[#e8e1da] bg-white px-4 py-3.5 shadow-[0_7px_20px_rgb(74_57_43/0.045)]">
+      <div className="border-b border-[#eee9e4] pb-3"><h2 className="text-[14px] font-bold text-primary-deep">{title}</h2></div>
+      {children}
+    </section>
+  );
+}
 
 export default function ReportPage() {
-  const { plan, labels } = useAiPlan();
+  const { plan } = useAiPlan();
   const { pets, selectedPetId } = usePets();
   const pet = selectedPetId === "all" ? pets[0] : pets.find((item) => item.id === selectedPetId) ?? pets[0];
-  const unlocked = access[plan];
+  const lifecycleEnabled = plan === "lifecycle";
+
   return (
     <MobileShell>
-      <AppTopBar title="宠物综合日报" rightSlot={<PlanSwitcher compact />} />
-      <main className="space-y-3 px-4">
-        <section className="relative overflow-hidden rounded-[1.2rem] bg-gradient-to-r from-[#6da8ff] to-[#4c83ee] p-4 text-white shadow-[0_12px_28px_rgb(76_131_238/0.22)]">
-          <div className="flex items-start justify-between"><div><p className="text-[10px] font-semibold text-white/75">8月10日 · 每日更新</p><h2 className="mt-1 text-[22px] font-extrabold">{pet?.name ?? "宠物"}今日状态平稳</h2><p className="mt-2 text-[10px] text-white/82">根据档案和新增记录自动更新各板块</p></div><div className="flex h-16 w-16 flex-col items-center justify-center rounded-full border-[6px] border-white/25 bg-white/12"><span className="text-[22px] font-extrabold">82</span><span className="text-[8px]">今日状态</span></div></div>
-          <div className="mt-4 flex items-center gap-2 rounded-xl bg-white/14 px-3 py-2 text-[9px]"><CheckCircle2 className="h-3.5 w-3.5"/>09:32 新增健康识别记录，日报已更新</div>
+      <AppTopBar title="宠物综合日报" showBack backHref="/" />
+      <main className="space-y-3 px-4 pb-4">
+        <section className="relative overflow-hidden rounded-[1.2rem] bg-gradient-to-r from-[#f0a15e] to-[#ea846d] p-4 text-white shadow-[0_12px_28px_rgb(218_127_79/0.2)]">
+          <div>
+            <div className="min-w-0"><p className="text-[10px] font-semibold text-white/78">今日贴士</p><h1 className="mt-1 text-[19px] font-extrabold">换毛期记得增加梳毛频率</h1><p className="mt-2 text-[10px] leading-relaxed text-white/86">每天梳理一次，重点检查耳后、腋下和尾部，发现打结时不要直接拉扯。</p></div>
+          </div>
+          <div className="mt-3 flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-[9px]"><CheckCircle2 className="h-3.5 w-3.5" />上次更新：8月11日 16:40</div>
         </section>
 
-        <div className="flex items-center justify-between px-1 py-1"><div><p className="text-[10px] text-teal-muted">当前演示档位</p><p className="mt-0.5 text-[13px] font-bold text-primary-deep">{labels[plan]}</p></div><Link href="/rights" className="rounded-full bg-[#edf4ff] px-3 py-2 text-[9px] font-bold text-primary">查看套餐区别</Link></div>
+        <Link href="/rights" className="flex items-center gap-3 rounded-[1rem] border border-[#f1dcc9] bg-[#fff8f0] px-3.5 py-3 shadow-[0_6px_18px_rgb(191_117_58/0.05)] transition-colors hover:bg-[#fff3e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e89152]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ffead2] text-[#df8240]"><Gift className="h-4 w-4" /></span>
+          <span className="min-w-0 flex-1"><strong className="block text-[11px] text-primary-deep">解锁更多福利</strong><span className="mt-0.5 block text-[9px] text-[#8c7968]">查看5元、10元和15元权益包</span></span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#cf9b70]" />
+        </Link>
 
-        <section className="space-y-2.5">
-          {modules.map(({ group, title, desc, meta, icon: Icon, tone }) => {
-            const isUnlocked = unlocked.includes(group);
-            return (
-              <Link key={title} href={isUnlocked ? group === "health" ? "/health" : group === "daily" ? "/assistant" : "/report" : "/rights"} className={`relative flex min-h-[92px] items-start gap-3 overflow-hidden rounded-[1.1rem] border p-3.5 ${isUnlocked ? "border-[#e3e9f2] bg-white shadow-[0_7px_20px_rgb(54_77_109/0.055)]" : "border-[#e6e8ed] bg-[#f0f2f6]"}`}>
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${isUnlocked ? tone : "bg-[#e5e8ed] text-[#9aa3ae]"}`}><Icon className="h-5 w-5"/></span>
-                <div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className={`text-[12px] font-bold ${isUnlocked ? "text-primary-deep" : "text-[#707987]"}`}>{title}</p>{!isUnlocked ? <span className="flex items-center gap-1 rounded-full bg-white/72 px-2 py-1 text-[8px] font-bold text-[#929ba7]"><LockKeyhole className="h-2.5 w-2.5"/>待解锁</span> : null}</div><p className={`mt-1.5 text-[10px] leading-relaxed ${isUnlocked ? "text-[#566477]" : "text-[#929ba7]"}`}>{desc}</p><p className="mt-1 text-[8px] text-[#9ba5b2]">{meta}</p></div><ChevronRight className="mt-8 h-4 w-4 shrink-0 text-[#aab2bd]"/>
-                {!isUnlocked ? <span className="pointer-events-none absolute inset-0 bg-white/12 backdrop-blur-[1.5px]" /> : null}
-              </Link>
-            );
-          })}
+        <ReportBox title="今日养护">
+          <DetailItem icon={BookOpenText} title="今日小知识">
+            金毛犬在换毛期需要增加梳毛频率。建议每天梳理一次，重点检查耳后、腋下和尾部，发现打结时不要直接拉扯。
+          </DetailItem>
+          <DetailItem icon={MessageCircleMore} title="最近问过">
+            <p className="font-semibold text-[#4f5b6c]">“最近掉毛变多正常吗？”</p>
+            <p className="mt-1">季节性掉毛较常见；如果同时出现局部秃斑、皮肤发红或频繁抓挠，应进行皮肤识别或咨询医生。</p>
+          </DetailItem>
+          <DetailItem icon={Lightbulb} title="个性化养护建议">
+            今天建议为{pet?.name ?? "宠物"}梳毛一次并检查耳道；晚间散步控制在25分钟左右，外出前准备饮水。
+          </DetailItem>
+        </ReportBox>
+
+        <ReportBox title="健康报告">
+          <DetailItem icon={FileHeart} title="今日健康总结" tone="health">
+            近期食欲、饮水和精神状态平稳，今日未发现需要立即就医的明显异常。建议继续观察耳道清洁情况。
+          </DetailItem>
+          <DetailItem icon={ScanLine} title="健康识别结果" tone="health">
+            今天09:32完成1次耳道识别：未发现明显红肿，少量分泌物，建议保持耳道干燥并于3天后复查。
+          </DetailItem>
+          <DetailItem icon={HeartPulse} title="智能问诊记录" tone="health">
+            最近咨询“总是甩头是否为耳朵不舒服”。AI建议先观察异味、红肿和分泌物；若持续甩头或触碰疼痛，请及时就医。
+          </DetailItem>
+          <DetailItem icon={BellRing} title="疫苗、驱虫与体检提醒" tone="health">
+            距离下一次体外驱虫还有12天；犬四联疫苗暂未到期；年度体检建议在10月前完成。
+          </DetailItem>
+        </ReportBox>
+
+        <ReportBox title="情绪与设备总结">
+          <DetailItem icon={HeartPulse} title="今日情绪" tone="emotion">
+            面部和声音记录显示：今天整体心情良好，放松且愿意互动。下午短暂出现警觉状态，持续约6分钟。
+          </DetailItem>
+          <DetailItem icon={Volume2} title="声音与吠叫记录" tone="emotion">
+            今日检测到持续吠叫1次，发生于14:26，持续约2分钟；未出现高频异常叫声。
+          </DetailItem>
+          <DetailItem icon={Watch} title="智能设备使用" tone="device">
+            智屏安抚音乐今日调用2次，共播放18分钟；最近一次调用时间为14:28。
+          </DetailItem>
+        </ReportBox>
+
+        <section className={`rounded-[1.05rem] border px-4 py-3.5 ${lifecycleEnabled ? "border-[#e8e1da] bg-white" : "border-[#e4e2df] bg-[#f3f2f0]"}`}>
+          <div className="flex items-start gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fff1df] text-[#d98a3e]"><TimerReset className="h-4 w-4" /></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><h2 className="text-[13px] font-bold">生命周期养护计划</h2>{!lifecycleEnabled ? <span className="flex items-center gap-1 rounded-full bg-white px-2 py-1 text-[8px] font-bold text-[#8c8a86]"><LockKeyhole className="h-2.5 w-2.5" />15元全周期卡</span> : null}</div>{lifecycleEnabled ? <p className="mt-1.5 text-[9px] leading-[1.7] text-[#747b84]">8月计划：完成体重观察、皮毛护理、驱虫和运动安排，并在月底复盘。</p> : null}</div></div>
         </section>
-        {plan !== "lifecycle" ? <Link href="/rights" className="flex items-center justify-between rounded-[1.1rem] bg-gradient-to-r from-[#fff0da] to-[#ffe0c1] p-4 text-[#7d4d20]"><div><p className="text-[10px]">解锁更多日报板块</p><p className="mt-1 text-[12px] font-bold">从日常建议到全周期养护</p></div><span className="text-[10px] font-bold">升级套餐 →</span></Link> : null}
       </main>
     </MobileShell>
   );

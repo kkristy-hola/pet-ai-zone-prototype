@@ -11,7 +11,7 @@ export default function PetsPage() {
   const { pets, selectedPetId, setSelectedPetId } = usePets();
   return (
     <MobileShell withBottomNav={false}>
-      <AppTopBar title="我的宠物" showBack backHref="/profile" />
+      <AppTopBar title="我的宠物" showBack backHref="/" />
       <main className="flex min-h-[720px] flex-col px-4">
         <div className="space-y-2.5">
           {pets.map((pet) => {

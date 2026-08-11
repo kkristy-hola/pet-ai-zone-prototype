@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Camera, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { MobileShell } from "@/components/layout/MobileShell";
@@ -14,8 +14,6 @@ export default function PetEditPage() {
   const pet = selectedPetId === "all" ? pets[0] : pets.find((item) => item.id === selectedPetId);
   const [name, setName] = useState(pet?.name ?? "");
   const [weight, setWeight] = useState(pet?.weightKg ?? "");
-  useEffect(() => { setName(pet?.name ?? ""); setWeight(pet?.weightKg ?? ""); }, [pet]);
-
   function save() {
     if (pet) updatePet(pet.id, { name: name || pet.name, weightKg: weight || pet.weightKg });
     else addPet({ name: name || "新宠物", breed: "金毛寻回犬", gender: "unknown", age: "1岁", weight: weight || "10", avatarUrl: "/placeholders/pet-avatar.svg" });

@@ -5,11 +5,15 @@ import { useState } from "react";
 import { Plus, Send, Volume2, Sparkles } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { AppTopBar } from "@/components/layout/AppTopBar";
+import { QuotaBadge } from "@/components/ai/QuotaBadge";
+import { quotaText } from "@/data/ai-entitlements";
+import { useAiPlan } from "@/state/ai-plan-context";
 import { usePets } from "@/state/pets-context";
 
 const prompts = ["它今天为什么不理我？", "最近一直叫是什么意思？", "陪它玩什么比较好？"];
 
 export default function AssistantChatPage() {
+  const { plan } = useAiPlan();
   const { pets, selectedPetId } = usePets();
   const pet = selectedPetId === "all" ? pets[0] : pets.find((item) => item.id === selectedPetId) ?? pets[0];
   const [question, setQuestion] = useState("今天一直趴着，是不是不开心？");
@@ -27,7 +31,7 @@ export default function AssistantChatPage() {
   return (
     <MobileShell withBottomNav={false}>
       <div className="pdf-glow relative flex min-h-full flex-col">
-        <AppTopBar title={`和${pet?.name ?? "TA"}聊聊`} showBack backHref="/assistant" />
+        <AppTopBar title={`和${pet?.name ?? "TA"}聊聊`} showBack backHref="/" rightSlot={<QuotaBadge>{quotaText(plan, "chat")}</QuotaBadge>} />
         <main className="flex-1 px-4 pb-24">
           <section className="flex items-center gap-3 py-2">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-white shadow-sm"><Image src={pet?.avatarUrl ?? "/placeholders/pet-avatar.svg"} alt="宠物头像" fill className="object-cover" /></div>
@@ -46,7 +50,7 @@ export default function AssistantChatPage() {
                   <div className="flex items-start gap-3"><span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full"><Image src={pet?.avatarUrl ?? "/placeholders/pet-avatar.svg"} alt="宠物头像" fill className="object-cover" /></span><div><div className="flex items-center gap-1.5"><p className="text-[10px] font-bold text-[#7f69c2]">{pet?.name ?? "TA"}的回应</p><Volume2 className="h-3 w-3 text-[#9c8bd0]" /></div><p className="mt-2 text-[12px] leading-[1.75] text-[#3f4b5b]">“我可能只是有点累啦，想安静趴一会儿。你坐在我旁边，我就很安心。”</p></div></div>
                 </section>
                 <section className="rounded-[1.15rem] border border-[#dcefe9] bg-[#f3fbf8] p-4">
-                  <div className="flex items-start gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#3ba58c]"><Sparkles className="h-4 w-4" /></span><div><p className="text-[10px] font-bold text-[#2f947c]">养宠建议</p><p className="mt-2 text-[12px] leading-[1.75] text-[#3f4b5b]">短暂安静通常不用担心。留意食欲、饮水和精神状态；如果持续一天以上或伴随呕吐、腹泻，建议进入智能问诊进一步确认。</p></div></div>
+                  <div className="flex items-start gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#3ba58c]"><Sparkles className="h-4 w-4" /></span><div><p className="text-[10px] font-bold text-[#2f947c]">AI养宠建议</p><p className="mt-2 text-[12px] leading-[1.75] text-[#3f4b5b]">短暂安静通常不用担心。留意食欲、饮水和精神状态；如果持续一天以上或伴随呕吐、腹泻，建议进入智能问诊进一步确认。</p></div></div>
                 </section>
               </div>
             )}
