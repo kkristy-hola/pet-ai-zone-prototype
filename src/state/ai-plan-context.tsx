@@ -6,11 +6,11 @@ export type AiPlan = "free" | "daily" | "health" | "emotion" | "science" | "life
 
 const labels: Record<AiPlan, string> = {
   free: "免费用户",
-  daily: "5元日常卡",
-  health: "5元健康卡",
-  emotion: "5元情绪卡",
-  science: "10元科学养宠卡",
-  lifecycle: "15元全周期卡",
+  daily: "9.9元萌宠日常卡",
+  health: "9.9元萌宠健康卡",
+  emotion: "9.9元萌宠情绪卡",
+  science: "19.9元科学养宠卡",
+  lifecycle: "249元全周期守护年包",
 };
 
 const AiPlanContext = createContext<{ plan: AiPlan; setPlan: (plan: AiPlan) => void; labels: Record<AiPlan, string> } | null>(null);

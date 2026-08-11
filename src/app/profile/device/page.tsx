@@ -121,6 +121,7 @@ function DeviceMain({ deviceId }: { deviceId: string }) {
 function DevicePageBody() {
   const searchParams = useSearchParams();
   const deviceId = searchParams.get("id");
+  const backHref = searchParams.get("from") === "home" ? "/" : "/profile";
   const { devices } = useProfileDevices();
   const addDevice = useAppStore((s) => s.addDevice);
 
@@ -133,7 +134,7 @@ function DevicePageBody() {
   if (devices.length === 0) {
     return (
       <MobileShell withBottomNav={false}>
-        <AppTopBar title="设备管理" showBack backHref="/profile" />
+        <AppTopBar title="设备管理" showBack backHref={backHref} />
         <main className="space-y-4 px-5 py-8">
           <p className="text-sm text-teal-muted">暂无设备。</p>
           <button type="button" onClick={() => addDevice()} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white">
@@ -148,7 +149,7 @@ function DevicePageBody() {
   if (!device) {
     return (
       <MobileShell withBottomNav={false}>
-        <AppTopBar title="设备管理" showBack backHref="/profile" />
+        <AppTopBar title="设备管理" showBack backHref={backHref} />
         <main className="space-y-4 px-5 py-8">
           <p className="text-sm text-teal-muted">未找到该设备，可能已被移除或编号有误。</p>
           <Link href="/profile" className="text-sm font-semibold text-[#7f5700] underline underline-offset-2">返回我的</Link>
@@ -159,7 +160,7 @@ function DevicePageBody() {
 
   return (
     <MobileShell withBottomNav={false}>
-      <AppTopBar title="设备管理" showBack backHref="/profile" />
+      <AppTopBar title="设备管理" showBack backHref={backHref} />
       <div className="px-5 pb-2">
         <button type="button" onClick={() => addDevice()} className="inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-white">
           <Plus className="h-4 w-4" /> 新增设备

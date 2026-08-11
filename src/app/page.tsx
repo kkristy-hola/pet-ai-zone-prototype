@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   ChevronDown,
+  ChevronRight,
+  Crown,
   FileText,
   HeartPulse,
   Hospital,
@@ -14,7 +16,9 @@ import {
   ShoppingCart,
   SmilePlus,
   Sparkles,
+  Settings2,
   Stethoscope,
+  WandSparkles,
 } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { AppTopBar } from "@/components/layout/AppTopBar";
@@ -27,6 +31,8 @@ const quickTools: { label: string; icon: typeof Shirt; href: string; tint: strin
   { label: "AI表情包", icon: SmilePlus, href: "/play/emoji", tint: "bg-[#fff0e9] text-[#ee775a]" },
   { label: "宠物聊天", icon: MessageCircleMore, href: "/assistant/chat", tint: "bg-[#fff2e8] text-[#ef7d56]" },
   { label: "健康识别", icon: ScanLine, href: "/health/recognition", tint: "bg-[#fff3df] text-[#e69037]" },
+  { label: "AI取名", icon: WandSparkles, href: "/play/name", tint: "bg-[#f2edff] text-[#8b6fd0]" },
+  { label: "设备控制", icon: Settings2, href: "/profile/device?from=home", tint: "bg-[#eaf6f3] text-[#45937f]" },
 ];
 
 const features: {
@@ -78,19 +84,26 @@ export default function HomePage() {
             <span className="text-[9px] font-bold text-[#df7e38]">查看</span>
           </Link>
 
-          <section className="grid grid-cols-4 gap-2 px-0.5">
+          <Link href="/rights" className="flex items-center gap-3 rounded-[0.95rem] border border-[#f0dcc7] bg-[#fff8ef] px-3.5 py-2.5 shadow-[0_5px_16px_rgb(157_102_55/0.045)]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#ffe9c9] text-[#d98038]"><Crown className="h-4 w-4" /></span>
+            <span className="min-w-0 flex-1"><small className="block text-[8px] text-[#9a7c61]">当前套餐</small><strong className="mt-0.5 block truncate text-[10px] text-primary-deep">{labels[plan]}</strong></span>
+            <span className="flex items-center gap-0.5 text-[9px] font-bold text-[#d67a36]">解锁更多福利<ChevronRight className="h-3.5 w-3.5" /></span>
+          </Link>
+
+          <section className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex w-max snap-x snap-mandatory gap-3 pr-8">
             {quickTools.map(({ label, icon: Icon, href, tint }) => (
-              <Link key={label} href={href} className="group flex min-w-0 flex-col items-center gap-1.5 text-center">
+              <Link key={label} href={href} className="group flex w-[66px] shrink-0 snap-start flex-col items-center gap-1.5 text-center">
                 <span className={`flex h-12 w-12 items-center justify-center rounded-2xl shadow-[0_6px_18px_rgb(71_88_115/0.08)] transition group-active:scale-95 ${tint}`}><Icon className="h-5 w-5" strokeWidth={1.8} /></span>
-                <span className="truncate text-[10px] font-semibold text-primary-deep">{label}</span>
+                <span className="w-full truncate text-[10px] font-semibold text-primary-deep">{label}</span>
               </Link>
             ))}
+            </div>
           </section>
 
           <section>
-            <div className="mb-3 flex items-end justify-between px-0.5">
+            <div className="mb-3 px-0.5">
               <h2 className="text-[19px] font-bold text-primary-deep">探索</h2>
-              <Link href="/rights" className="rounded-full bg-[#fff0dc] px-2.5 py-1.5 text-[9px] font-bold text-[#d77a31]">{labels[plan]}</Link>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {features.map(({ title, subtitle, icon: Icon, href, tone }) => (
