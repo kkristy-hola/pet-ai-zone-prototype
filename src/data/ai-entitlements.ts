@@ -40,9 +40,16 @@ export function quotaText(plan: AiPlan, capability: AiCapability, prefix = "剩�
   const quota = getQuota(plan, capability);
   if (quota === "unlimited") return "不限次";
   if (quota === 0) return "待解锁";
-  return `${prefix}${Math.max(0, quota - used[capability])}次`;
+  const remaining = Math.max(0, quota - used[capability]);
+  if (remaining === 0) return "已用完";
+  return `${prefix}${remaining}次`;
 }
 
 export function capabilityEnabled(plan: AiPlan, capability: AiCapability) {
   return getQuota(plan, capability) !== 0;
+}
+
+export function quotaExhausted(plan: AiPlan, capability: AiCapability) {
+  const quota = getQuota(plan, capability);
+  return quota !== 0 && quota !== "unlimited" && quota - used[capability] <= 0;
 }

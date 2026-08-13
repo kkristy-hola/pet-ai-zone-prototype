@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
+  Coins,
   Crown,
   FileText,
   HeartPulse,
@@ -27,12 +28,13 @@ import { useAiPlan } from "@/state/ai-plan-context";
 import { usePets } from "@/state/pets-context";
 
 const quickTools: { label: string; icon: typeof Shirt; href: string; tint: string }[] = [
+  { label: "宠豆中心", icon: Coins, href: "/beans", tint: "bg-[#fff0cf] text-[#d9822f]" },
+  { label: "设备控制", icon: Settings2, href: "/profile/device?from=home", tint: "bg-[#eaf6f3] text-[#45937f]" },
   { label: "AI变装", icon: Shirt, href: "/play/dress", tint: "bg-[#fff1df] text-[#ee8b3f]" },
   { label: "AI表情包", icon: SmilePlus, href: "/play/emoji", tint: "bg-[#fff0e9] text-[#ee775a]" },
   { label: "宠物聊天", icon: MessageCircleMore, href: "/assistant/chat", tint: "bg-[#fff2e8] text-[#ef7d56]" },
   { label: "健康识别", icon: ScanLine, href: "/health/recognition", tint: "bg-[#fff3df] text-[#e69037]" },
   { label: "AI取名", icon: WandSparkles, href: "/play/name", tint: "bg-[#f2edff] text-[#8b6fd0]" },
-  { label: "设备控制", icon: Settings2, href: "/profile/device?from=home", tint: "bg-[#eaf6f3] text-[#45937f]" },
 ];
 
 const features: {

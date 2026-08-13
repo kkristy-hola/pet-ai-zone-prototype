@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { Plus, Send, Volume2, Sparkles } from "lucide-react";
 import { MobileShell } from "@/components/layout/MobileShell";
 import { AppTopBar } from "@/components/layout/AppTopBar";
 import { QuotaBadge } from "@/components/ai/QuotaBadge";
-import { quotaText } from "@/data/ai-entitlements";
+import { capabilityEnabled, quotaExhausted, quotaText } from "@/data/ai-entitlements";
 import { useAiPlan } from "@/state/ai-plan-context";
 import { usePets } from "@/state/pets-context";
 
@@ -19,9 +20,11 @@ export default function AssistantChatPage() {
   const [question, setQuestion] = useState("今天一直趴着，是不是不开心？");
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(false);
+  const enabled = capabilityEnabled(plan, "chat");
+  const exhausted = quotaExhausted(plan, "chat");
 
   function send(text = draft) {
-    if (!text.trim()) return;
+    if (!enabled || exhausted || !text.trim()) return;
     setQuestion(text.trim());
     setDraft("");
     setLoading(true);
@@ -31,7 +34,7 @@ export default function AssistantChatPage() {
   return (
     <MobileShell withBottomNav={false}>
       <div className="pdf-glow relative flex min-h-full flex-col">
-        <AppTopBar title={`和${pet?.name ?? "TA"}聊聊`} showBack backHref="/" rightSlot={<QuotaBadge>{quotaText(plan, "chat")}</QuotaBadge>} />
+        <AppTopBar title={`和${pet?.name ?? "TA"}聊聊`} showBack backHref="/" rightSlot={<QuotaBadge href={exhausted ? "/beans" : undefined}>{exhausted ? "宠豆兑换" : quotaText(plan, "chat")}</QuotaBadge>} />
         <main className="flex-1 px-4 pb-24">
           <section className="flex items-center gap-3 py-2">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-white shadow-sm"><Image src={pet?.avatarUrl ?? "/placeholders/pet-avatar.svg"} alt="宠物头像" fill className="object-cover" /></div>
@@ -57,11 +60,11 @@ export default function AssistantChatPage() {
           </div>
         </main>
 
-        <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-white p-2 shadow-[0_8px_28px_rgb(58_78_110/0.16)]">
+        {!enabled ? <Link href="/rights" className="absolute inset-x-3 bottom-3 flex min-h-[3rem] items-center justify-center rounded-full bg-[#3478f6] text-[11px] font-bold text-white shadow-[0_8px_28px_rgb(58_78_110/0.16)]">解锁宠物聊天</Link> : exhausted ? <Link href="/beans" className="absolute inset-x-3 bottom-3 flex min-h-[3rem] items-center justify-center rounded-full bg-[#fff0df] text-[11px] font-bold text-[#d97b37] shadow-[0_8px_28px_rgb(58_78_110/0.12)]">次数已用完，去宠豆中心兑换</Link> : <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-white p-2 shadow-[0_8px_28px_rgb(58_78_110/0.16)]">
           <button type="button" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f1f3f7] text-[#667487]" aria-label="添加内容"><Plus className="h-4 w-4" /></button>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") send(); }} placeholder="输入想对宠物说的话" className="min-w-0 flex-1 border-0 bg-transparent text-[11px] outline-none placeholder:text-[#a4adba]" />
           <button type="button" onClick={() => send()} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffad89] to-[#df8cd7] text-white" aria-label="发送"><Send className="h-4 w-4" /></button>
-        </div>
+        </div>}
       </div>
     </MobileShell>
   );

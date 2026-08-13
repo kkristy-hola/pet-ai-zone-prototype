@@ -6,7 +6,7 @@ import { Plus, Send, ImagePlus, Copy, ThumbsUp, ThumbsDown, ScanLine, X } from "
 import { MobileShell } from "@/components/layout/MobileShell";
 import { AppTopBar } from "@/components/layout/AppTopBar";
 import { QuotaBadge } from "@/components/ai/QuotaBadge";
-import { quotaText } from "@/data/ai-entitlements";
+import { capabilityEnabled, quotaExhausted, quotaText } from "@/data/ai-entitlements";
 import { useAiPlan } from "@/state/ai-plan-context";
 
 const prompts = ["体重下降，不吃不喝，喜欢躲着", "最近频繁尿尿，担心泌尿问题", "总是甩头，怀疑耳朵不舒服"];
@@ -17,9 +17,11 @@ export default function HealthConsultPage() {
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(false);
   const [showTools, setShowTools] = useState(false);
+  const enabled = capabilityEnabled(plan, "consult");
+  const exhausted = quotaExhausted(plan, "consult");
 
   function send(text = draft) {
-    if (!text.trim()) return;
+    if (!enabled || exhausted || !text.trim()) return;
     setQuestion(text.trim()); setDraft(""); setLoading(true);
     window.setTimeout(() => setLoading(false), 700);
   }
@@ -27,7 +29,7 @@ export default function HealthConsultPage() {
   return (
     <MobileShell withBottomNav={false}>
       <div className="pdf-glow relative flex min-h-full flex-col">
-        <AppTopBar title="智能问诊" showBack backHref="/" rightSlot={<QuotaBadge>{quotaText(plan, "consult")}</QuotaBadge>} />
+        <AppTopBar title="智能问诊" showBack backHref="/" rightSlot={<QuotaBadge href={exhausted ? "/beans" : undefined}>{exhausted ? "宠豆兑换" : quotaText(plan, "consult")}</QuotaBadge>} />
         <main className="flex-1 px-4 pb-24">
           <section className="relative min-h-[135px] py-3 pr-[108px]"><p className="text-[26px] font-extrabold">HI，您好</p><p className="mt-1 text-[12px] font-bold">我是您的AI宠物医生</p><p className="mt-2 text-[10px] leading-relaxed text-teal-muted">请问今天有什么可以帮助您的？也可以上传图片辅助说明。</p><span className="absolute right-3 top-4 flex h-20 w-20 items-center justify-center rounded-full bg-white text-primary shadow-sm"><span className="text-4xl">🐱</span></span></section>
           <section className="rounded-[1.15rem] bg-white/72 p-3 shadow-sm backdrop-blur"><div className="mb-2 flex items-center justify-between"><p className="text-[10px] text-teal-muted">您可以这样问我</p><button className="text-[9px] text-[#8492a5]">换一换</button></div>{prompts.map((item) => <button key={item} type="button" onClick={() => send(item)} className="flex w-full items-center justify-between border-t border-[#eef1f6] py-3 text-left text-[11px] font-medium"><span className="max-w-[78%]">“{item}”</span><span className="rounded-full bg-[#eaf4ff] px-2.5 py-1 text-[9px] font-bold text-primary">去提问</span></button>)}</section>
@@ -37,7 +39,7 @@ export default function HealthConsultPage() {
           </div>
         </main>
         {showTools ? <section className="absolute inset-x-3 bottom-[4.4rem] rounded-[1rem] bg-white p-3 shadow-[0_10px_32px_rgb(55_73_101/0.18)]"><div className="mb-2 flex items-center justify-between"><p className="text-[10px] font-bold">选择健康识别类型</p><button type="button" onClick={() => setShowTools(false)} className="text-[#8a95a4]" aria-label="关闭识别类型"><X className="h-4 w-4" /></button></div><div className="grid grid-cols-3 gap-2">{["皮肤","口腔","耳道","眼睛","排泄物","呕吐物"].map((label) => <Link key={label} href="/health/recognition" className="flex flex-col items-center gap-1.5 rounded-xl bg-[#f4f7fb] px-2 py-3 text-[9px] font-bold"><ScanLine className="h-4 w-4 text-primary" />{label}</Link>)}</div></section> : null}
-        <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-white p-2 shadow-[0_8px_28px_rgb(58_78_110/0.16)]"><button type="button" onClick={() => setShowTools((value) => !value)} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f1f3f7] text-[#6c7889]" aria-label={showTools ? "关闭功能" : "添加功能"}>{showTools ? <X className="h-4 w-4"/> : <Plus className="h-4 w-4"/>}</button><button type="button" className="text-[#8a95a4]" aria-label="上传照片"><ImagePlus className="h-4 w-4"/></button><input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") send(); }} placeholder="输入宠物遇到的问题" className="min-w-0 flex-1 border-0 bg-transparent text-[11px] outline-none"/><button type="button" onClick={() => send()} className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#ffae8c] to-[#df87d0] text-white" aria-label="发送"><Send className="h-4 w-4"/></button></div>
+        {!enabled ? <Link href="/rights" className="absolute inset-x-3 bottom-3 flex min-h-[3rem] items-center justify-center rounded-full bg-[#3478f6] text-[11px] font-bold text-white shadow-[0_8px_28px_rgb(58_78_110/0.16)]">解锁智能问诊</Link> : exhausted ? <Link href="/beans" className="absolute inset-x-3 bottom-3 flex min-h-[3rem] items-center justify-center rounded-full bg-[#fff0df] text-[11px] font-bold text-[#d97b37] shadow-[0_8px_28px_rgb(58_78_110/0.12)]">次数已用完，去宠豆中心兑换</Link> : <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-white p-2 shadow-[0_8px_28px_rgb(58_78_110/0.16)]"><button type="button" onClick={() => setShowTools((value) => !value)} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f1f3f7] text-[#6c7889]" aria-label={showTools ? "关闭功能" : "添加功能"}>{showTools ? <X className="h-4 w-4"/> : <Plus className="h-4 w-4"/>}</button><button type="button" className="text-[#8a95a4]" aria-label="上传照片"><ImagePlus className="h-4 w-4"/></button><input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") send(); }} placeholder="输入宠物遇到的问题" className="min-w-0 flex-1 border-0 bg-transparent text-[11px] outline-none"/><button type="button" onClick={() => send()} className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#ffae8c] to-[#df87d0] text-white" aria-label="发送"><Send className="h-4 w-4"/></button></div>}
       </div>
     </MobileShell>
   );
