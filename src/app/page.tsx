@@ -12,6 +12,7 @@ import {
   HeartPulse,
   Hospital,
   MessageCircleMore,
+  PawPrint,
   ScanLine,
   Shirt,
   ShoppingCart,
@@ -117,6 +118,35 @@ export default function HomePage() {
               ))}
             </div>
           </section>
+
+          <Link
+            href="/community"
+            aria-label="进入宠友圈，当前待开放"
+            className="group relative flex min-h-[92px] items-center overflow-hidden rounded-[1.15rem] border border-[#f2ceb3] bg-[linear-gradient(110deg,#fff7ea_0%,#ffe9df_58%,#ffe0d0_100%)] px-3.5 py-3 shadow-[0_9px_24px_rgb(154_91_57/0.09)] transition active:scale-[0.985]"
+          >
+            <div className="relative h-[62px] w-[82px] shrink-0" aria-hidden>
+              <span className="absolute left-1 top-2 h-[50px] w-[45px] -rotate-[7deg] overflow-hidden rounded-[0.8rem] border-[3px] border-white bg-[#f7d9b8] shadow-[0_6px_12px_rgb(106_70_44/0.14)]">
+                <Image src={pet?.avatarUrl ?? "/placeholders/pet-avatar.svg"} alt="" fill className="object-cover" />
+              </span>
+              <span className="absolute right-1 top-0 flex h-[48px] w-[43px] rotate-[8deg] items-center justify-center rounded-[0.8rem] border-[3px] border-white bg-[#ffd6cf] text-[#e87964] shadow-[0_6px_12px_rgb(106_70_44/0.13)]">
+                <PawPrint className="h-6 w-6" strokeWidth={1.9} />
+              </span>
+              <span className="absolute bottom-0 right-0 rounded-full border-2 border-white bg-[#f6a061] px-1.5 py-0.5 text-[7px] font-black text-white">Hi!</span>
+            </div>
+
+            <div className="min-w-0 flex-1 pl-2">
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-[14px] font-black text-[#5f392e]">宠友圈</h2>
+                <span className="rounded-full bg-white/75 px-1.5 py-0.5 text-[7px] font-bold text-[#cf7259]">待开放</span>
+              </div>
+              <p className="mt-1 text-[9px] leading-relaxed text-[#9a6859]">晒萌宠日常，遇见更多可爱伙伴</p>
+            </div>
+
+            <span className="ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/70 text-[#dc8064] shadow-sm transition-transform group-active:translate-x-0.5">
+              <ChevronRight className="h-4 w-4" />
+            </span>
+            <PawPrint className="absolute -bottom-2 right-11 h-9 w-9 rotate-[-18deg] text-white/35" aria-hidden />
+          </Link>
 
         </main>
       </div>
